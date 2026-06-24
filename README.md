@@ -15,16 +15,16 @@ Point any OpenAI-compatible tool (Open WebUI, Cursor, continue.dev, custom scrip
 │  ┌──────────────┐         ┌──────────────────┐   │
 │  │  UI Server   │         │  Proxy Server    │   │
 │  │  :8001       │  reads  │  :11434          │   │
-│  │  Vue SPA     │◄───────►│  /v1/chat/...   │   │
+│  │  Vue SPA     │◄───────►│  /v1/chat/...    │   │
 │  │  Config API  │ config  │  /v1/models      │   │
 │  └──────────────┘  .json  └────────┬─────────┘   │
-│                                     │             │
-└─────────────────────────────────────┼─────────────┘
-                                      │ model override
-                                      ▼
+│                                    │             │
+└────────────────────────────────────┼─────────────┘
+                                     │ model override
+                                     ▼
                ┌─────────────────────────────┐
-               │  Upstream Provider           │
-               │  (NVIDIA / Gemini / GLM)     │
+               │  Upstream Provider          │
+               │  (NVIDIA / Gemini / GLM)    │
                └─────────────────────────────┘
 ```
 
