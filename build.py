@@ -1,0 +1,72 @@
+import os
+import sys
+import shutil
+import subprocess
+
+APP_NAME = "freeGateway"
+MAIN_ENTRY = "backend/main.py"
+
+def _ensure_frontend_built():
+    if os.path.isfile(os.path.join("frontend", "dist", "index.html")):
+        return
+    npm = shutil.which("npm")
+    if not npm:
+        print("[WARN] npm not found. Attempting 'npm' directly...")
+        npm = "npm"
+    subprocess.run([npm, "install"], cwd="frontend", check=True)
+    subprocess.run([npm, "run", "build"], cwd="frontend", check=True)
+
+def build():
+    for d in ["build", "dist"]:
+        if os.path.exists(d):
+            shutil.rmtree(d)
+
+    _ensure_frontend_built()
+
+    backend_packages = []
+    for item in os.listdir("backend"):
+        if os.path.isdir(os.path.join("backend", item)) and not item.startswith("_"):
+            backend_packages.append(f"backend.{item}")
+
+    data_args = []
+    if os.path.isdir("frontend/dist"):
+        data_args += ["--add-data", "frontend/dist;frontend/dist"]
+
+    hidden_imports = [
+        "uvicorn.logging",
+        "uvicorn.loops",
+        "uvicorn.loops.auto",
+        "uvicorn.protocols",
+        "uvicorn.protocols.http",
+        "uvicorn.protocols.http.auto",
+        "uvicorn.protocols.websockets",
+        "uvicorn.protocols.websockets.auto",
+        "uvicorn.lifespan",
+        "uvicorn.lifespan.on",
+        "starlette",
+        "starlette.routing",
+        "starlette.responses",
+        "starlette.middleware",
+        "starlette.middleware.cors",
+        "pydantic",
+        "pydantic.fields",
+        "httpx",
+    ]
+
+    cmd = [
+        sys.executable, "-m", "PyInstaller",
+        "--onefile",
+        "--noconsole",
+        "--name", APP_NAME,
+        *[arg for pkg in backend_packages for arg in ("--hidden-import", pkg)],
+        *[arg for hi in hidden_imports for arg in ("--hidden-import", hi)],
+        *data_args,
+        MAIN_ENTRY,
+    ]
+
+    print(f"Building {APP_NAME}.exe ...")
+    subprocess.run(cmd, check=True)
+    print(f"Done: dist/{APP_NAME}.exe")
+
+if __name__ == "__main__":
+    build()
